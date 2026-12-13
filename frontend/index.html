@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kutubxona Katalogi — Universitet Kutubxonasi</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">📚 Universitet Kutubxonasi</div>
+    <div class="nav-right">
+      <span class="user-badge" id="currentUserInfo">Yuklanmoqda...</span>
+      <a href="admin.html" id="adminLink" class="btn btn-accent btn-sm" style="display: none; text-decoration: none;">Admin Panel</a>
+      <button type="button" id="logoutBtn" class="btn btn-light btn-sm">Chiqish</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="pageAlert" class="alert"></div>
+
+    <!-- Qidiruv va filtrlash paneli -->
+    <div class="filter-bar">
+      <input type="text" id="searchInput" class="form-control" placeholder="Kitob nomi, muallif yoki ISBN bo‘yicha qidirish..." />
+      <select id="categoryFilter" class="form-control">
+        <option value="Barchasi">Barcha bo‘limlar</option>
+        <option value="Dasturlash">Dasturlash</option>
+        <option value="Matematika">Matematika</option>
+        <option value="Kompyuter ilmlari">Kompyuter ilmlari</option>
+        <option value="Badiiy adabiyot">Badiiy adabiyot</option>
+        <option value="Sunʼiy intellekt">Sunʼiy intellekt</option>
+      </select>
+    </div>
+
+    <h2 class="section-title">Kitoblar katalogi</h2>
+    <div id="booksGrid" class="books-grid">
+      <p>Kitoblar yuklanmoqda...</p>
+    </div>
+
+    <!-- Talabaning olgan/bron qilgan kitoblari -->
+    <section class="section-card">
+      <h2 class="section-title">Mening olgan kitoblarim (14 kunlik muddat)</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Kitob nomi</th>
+              <th>Muallif</th>
+              <th>Olingan sana</th>
+              <th>Qaytarish muddati</th>
+              <th>Holati</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="myLoansBody">
+            <tr><td colspan="6">Maʼlumot yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

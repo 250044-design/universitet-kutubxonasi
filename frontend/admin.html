@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Universitet Kutubxonasi</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="brand">🛠️ Kutubxona Admin Paneli</div>
+    <div class="nav-right">
+      <span class="user-badge" id="adminUserInfo">Admin</span>
+      <a href="index.html" class="btn btn-light btn-sm" style="text-decoration: none;">Katalogga qaytish</a>
+      <button type="button" id="logoutBtn" class="btn btn-danger btn-sm">Chiqish</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div id="adminAlert" class="alert"></div>
+
+    <!-- Statistika kartochkalari -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Kitob nomlari</h3>
+        <div class="value" id="statTitles">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Jami nusxalar</h3>
+        <div class="value" id="statTotalBooks">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Bo‘sh nusxalar</h3>
+        <div class="value" id="statAvailable">0</div>
+      </div>
+      <div class="stat-card">
+        <h3>Talabadagi kitoblar</h3>
+        <div class="value" id="statActiveLoans">0</div>
+      </div>
+    </div>
+
+    <!-- Yangi kitob qo'shish -->
+    <section class="section-card">
+      <h2 class="section-title">Yangi kitob qo‘shish</h2>
+      <form id="addBookForm" class="form-grid">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="bookTitle">Kitob nomi</label>
+          <input type="text" id="bookTitle" class="form-control" placeholder="Masalan: Node.js amaliyoti" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="bookAuthor">Muallif</label>
+          <input type="text" id="bookAuthor" class="form-control" placeholder="Muallif ismi" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="bookCategory">Bo‘lim</label>
+          <select id="bookCategory" class="form-control">
+            <option value="Dasturlash">Dasturlash</option>
+            <option value="Matematika">Matematika</option>
+            <option value="Kompyuter ilmlari">Kompyuter ilmlari</option>
+            <option value="Badiiy adabiyot">Badiiy adabiyot</option>
+            <option value="Sunʼiy intellekt">Sunʼiy intellekt</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="bookYear">Yili</label>
+          <input type="number" id="bookYear" class="form-control" value="2026" min="1950" max="2030" required />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="bookIsbn">ISBN kod</label>
+          <input type="text" id="bookIsbn" class="form-control" placeholder="978-9943..." required />
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="bookCopies">Nusxa soni</label>
+          <input type="number" id="bookCopies" class="form-control" value="3" min="1" max="500" required />
+        </div>
+        <button type="submit" class="btn btn-success">Qo‘shish</button>
+      </form>
+    </section>
+
+    <!-- Berilgan / Bron qilingan kitoblar jadvali -->
+    <section class="section-card">
+      <h2 class="section-title">Talabalarga berilgan va qaytarilgan kitoblar</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Talaba (ID)</th>
+              <th>Kitob nomi</th>
+              <th>Olingan sana</th>
+              <th>Muddat</th>
+              <th>Holati</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="allLoansBody">
+            <tr><td colspan="6">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Mavjud kitoblar boshqaruvi -->
+    <section class="section-card">
+      <h2 class="section-title">Katalogdagi kitoblar ro‘yxati</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Nomi</th>
+              <th>Muallif</th>
+              <th>Bo‘lim</th>
+              <th>Yil</th>
+              <th>Nusxalar (Bo‘sh / Jami)</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="adminBooksBody">
+            <tr><td colspan="6">Yuklanmoqda...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>
