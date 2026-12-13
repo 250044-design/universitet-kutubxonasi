@@ -11,12 +11,15 @@ const adminLink = document.getElementById('adminLink');
 const logoutBtn = document.getElementById('logoutBtn');
 const searchInput = document.getElementById('searchInput');
 const categoryFilter = document.getElementById('categoryFilter');
+const favoritesToggleBtn = document.getElementById('favoritesToggleBtn');
+const favoritesCountEl = document.getElementById('favoritesCount');
 const booksGrid = document.getElementById('booksGrid');
 const myLoansBody = document.getElementById('myLoansBody');
 const pageAlert = document.getElementById('pageAlert');
 
 // O'quvchi oynasi (modal) elementlari
 const readerModal = document.getElementById('readerModal');
+const readerBox = document.getElementById('readerBox');
 const readerTitle = document.getElementById('readerTitle');
 const readerMeta = document.getElementById('readerMeta');
 const readerContent = document.getElementById('readerContent');
@@ -25,6 +28,7 @@ const closeReaderTopBtn = document.getElementById('closeReaderTopBtn');
 const fontDecreaseBtn = document.getElementById('fontDecreaseBtn');
 const fontIncreaseBtn = document.getElementById('fontIncreaseBtn');
 const fontSizeIndicator = document.getElementById('fontSizeIndicator');
+const themeToggleBtn = document.getElementById('themeToggleBtn');
 
 // Shrift o'lchami sozlamalari (px)
 const BASE_FONT_SIZE = 16;
@@ -32,6 +36,8 @@ const MIN_FONT_SIZE = 14;
 const MAX_FONT_SIZE = 26;
 const FONT_STEP = 2;
 const FONT_STORAGE_KEY = 'libraryReaderFontSize';
+const THEME_STORAGE_KEY = 'libraryReaderDarkMode';
+const FAVORITES_STORAGE_KEY = `libraryFavorites_${currentUser.id || currentUser.student_id || 'guest'}`;
 
 function getSavedFontSize() {
   const saved = Number(localStorage.getItem(FONT_STORAGE_KEY));
@@ -42,6 +48,7 @@ function getSavedFontSize() {
 }
 
 let currentFontSize = getSavedFontSize();
+let isDarkMode = localStorage.getItem(THEME_STORAGE_KEY) === 'true';
 
 function applyReaderFontSize(size) {
   currentFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
@@ -60,6 +67,82 @@ function applyReaderFontSize(size) {
   if (fontIncreaseBtn) {
     fontIncreaseBtn.disabled = currentFontSize >= MAX_FONT_SIZE;
   }
+}
+
+function applyReaderTheme(dark) {
+  isDarkMode = Boolean(dark);
+  localStorage.setItem(THEME_STORAGE_KEY, String(isDarkMode));
+
+  if (readerBox) {
+    readerBox.classList.toggle('dark-mode', isDarkMode);
+  }
+  if (themeToggleBtn) {
+    themeToggleBtn.textContent = isDarkMode ? '☀️ Kunduzgi' : '🌙 Tungi';
+  }
+}
+
+// Sevimli kitoblar (ISBN bo'yicha saqlanadi, redeployda ham yo'qolmaydi)
+function getFavorites() {
+  try {
+    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+let favoriteIsbns = getFavorites();
+let onlyFavorites = false;
+
+function saveFavorites() {
+  localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteIsbns));
+  updateFavoritesUi();
+}
+
+function updateFavoritesUi() {
+  if (favoritesCountEl) {
+    favoritesCountEl.textContent = String(favoriteIsbns.length);
+  }
+  if (favoritesToggleBtn) {
+    favoritesToggleBtn.classList.toggle('btn-favorites-active', onlyFavorites);
+    favoritesToggleBtn.innerHTML = `${onlyFavorites ? '♥' : '♡'} Sevimlilar (<span id="favoritesCount">${favoriteIsbns.length}</span>)`;
+  }
+}
+
+function toggleFavorite(isbn) {
+  if (!isbn) return;
+  if (favoriteIsbns.includes(isbn)) {
+    favoriteIsbns = favoriteIsbns.filter((item) => item !== isbn);
+  } else {
+    favoriteIsbns.push(isbn);
+  }
+  saveFavorites();
+  renderBooks();
+}
+
+// Qolgan kunlar indikatorini hisoblash
+function getRemainingDaysBadge(dueDateStr, isActive) {
+  if (!isActive || !dueDateStr) return '';
+
+  const parsedDue = new Date(`${dueDateStr}T23:59:59`);
+  if (Number.isNaN(parsedDue.getTime())) return '';
+
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dueStart = new Date(parsedDue.getFullYear(), parsedDue.getMonth(), parsedDue.getDate());
+  const diffDays = Math.round((dueStart - todayStart) / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) {
+    return `<br><span class="days-badge days-overdue">Muddati ${Math.abs(diffDays)} kun o‘tgan!</span>`;
+  }
+  if (diffDays === 0) {
+    return `<br><span class="days-badge days-soon">Bugun oxirgi kun</span>`;
+  }
+  if (diffDays <= 3) {
+    return `<br><span class="days-badge days-soon">${diffDays} kun qoldi</span>`;
+  }
+  return `<br><span class="days-badge days-ok">${diffDays} kun qoldi</span>`;
 }
 
 // Tanlangan kitoblar uchun qisqacha o'quv matnlari
@@ -151,6 +234,7 @@ function openBookReader(title, author, category = 'Kutubxona', year = '') {
 
   readerContent.textContent = getBookReaderText(matchedBook);
   applyReaderFontSize(currentFontSize);
+  applyReaderTheme(isDarkMode);
   readerModal.classList.add('active');
 }
 
@@ -168,6 +252,11 @@ if (fontDecreaseBtn) {
 if (fontIncreaseBtn) {
   fontIncreaseBtn.addEventListener('click', () => {
     applyReaderFontSize(currentFontSize + FONT_STEP);
+  });
+}
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    applyReaderTheme(!isDarkMode);
   });
 }
 if (closeReaderBtn) {
@@ -189,46 +278,75 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Kitoblarni yuklash va ko'rsatish
-async function loadBooks() {
-  const search = encodeURIComponent(searchInput.value.trim());
-  const category = encodeURIComponent(categoryFilter.value);
+// Kitoblarni ekranga chizish (qidiruv, bo'lim va sevimlilar filtri bilan)
+function renderBooks() {
+  const query = searchInput.value.trim().toLowerCase();
+  const selectedCategory = categoryFilter.value;
 
-  try {
-    const res = await fetch(`${API_URL}/books?search=${search}&category=${category}`);
-    const books = await res.json();
-    cachedBooks = Array.isArray(books) ? books : [];
+  const filteredBooks = cachedBooks.filter((book) => {
+    const matchesCategory = selectedCategory === 'Barchasi' || book.category === selectedCategory;
+    const matchesSearch =
+      !query ||
+      String(book.title || '').toLowerCase().includes(query) ||
+      String(book.author || '').toLowerCase().includes(query) ||
+      String(book.isbn || '').toLowerCase().includes(query);
+    const matchesFavorite = !onlyFavorites || favoriteIsbns.includes(book.isbn);
+    return matchesCategory && matchesSearch && matchesFavorite;
+  });
 
-    if (!books.length) {
-      booksGrid.innerHTML = '<p>Qidiruv bo‘yicha kitoblar topilmadi.</p>';
-      return;
-    }
+  if (!filteredBooks.length) {
+    booksGrid.innerHTML = onlyFavorites
+      ? '<p>Tanlangan filtr bo‘yicha sevimli kitoblar topilmadi.</p>'
+      : '<p>Qidiruv bo‘yicha kitoblar topilmadi.</p>';
+    return;
+  }
 
-    booksGrid.innerHTML = books.map((book) => {
-      const isAvailable = book.available_copies > 0;
-      return `
-        <div class="book-card">
-          <div>
+  booksGrid.innerHTML = filteredBooks.map((book) => {
+    const isAvailable = book.available_copies > 0;
+    const isFav = favoriteIsbns.includes(book.isbn);
+    const safeIsbnAttr = escapeHtml(book.isbn || '');
+    return `
+      <div class="book-card">
+        <div>
+          <div class="book-card-top">
             <span class="book-category">${escapeHtml(book.category)}</span>
-            <h3 class="book-title">${escapeHtml(book.title)}</h3>
-            <p class="book-meta"><strong>Muallif:</strong> ${escapeHtml(book.author)}</p>
-            <p class="book-meta"><strong>Yil:</strong> ${book.year} | <strong>ISBN:</strong> ${escapeHtml(book.isbn)}</p>
-          </div>
-          <div class="book-footer">
-            <span class="badge ${isAvailable ? 'badge-success' : 'badge-danger'}">
-              ${isAvailable ? `Bo‘sh: ${book.available_copies} / ${book.total_copies}` : 'Tugagan (0)'}
-            </span>
             <button
-              class="btn btn-primary btn-sm"
-              ${!isAvailable ? 'disabled' : ''}
-              onclick="borrowBook(${book.id})"
+              type="button"
+              class="fav-btn ${isFav ? 'active' : ''}"
+              onclick="toggleFavorite('${safeIsbnAttr}')"
+              title="${isFav ? 'Sevimlilardan olib tashlash' : 'Sevimlilarga qo‘shish'}"
             >
-              ${isAvailable ? 'Kitobni olish' : 'Band'}
+              ${isFav ? '♥ Saqlangan' : '♡ Saqlash'}
             </button>
           </div>
+          <h3 class="book-title">${escapeHtml(book.title)}</h3>
+          <p class="book-meta"><strong>Muallif:</strong> ${escapeHtml(book.author)}</p>
+          <p class="book-meta"><strong>Yil:</strong> ${book.year} | <strong>ISBN:</strong> ${escapeHtml(book.isbn)}</p>
         </div>
-      `;
-    }).join('');
+        <div class="book-footer">
+          <span class="badge ${isAvailable ? 'badge-success' : 'badge-danger'}">
+            ${isAvailable ? `Bo‘sh: ${book.available_copies} / ${book.total_copies}` : 'Tugagan (0)'}
+          </span>
+          <button
+            class="btn btn-primary btn-sm"
+            ${!isAvailable ? 'disabled' : ''}
+            onclick="borrowBook(${book.id})"
+          >
+            ${isAvailable ? 'Kitobni olish' : 'Band'}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Kitoblarni serverdan yuklash
+async function loadBooks() {
+  try {
+    const res = await fetch(`${API_URL}/books`);
+    const books = await res.json();
+    cachedBooks = Array.isArray(books) ? books : [];
+    renderBooks();
   } catch (err) {
     booksGrid.innerHTML = '<p style="color:#dc2626;">Server bilan ulanishda xato. Backend server ishlayotganini tekshiring.</p>';
   }
@@ -270,12 +388,16 @@ async function loadMyLoans() {
 
     myLoansBody.innerHTML = loans.map((loan, index) => {
       const isActive = loan.status === 'active';
+      const remainingBadge = getRemainingDaysBadge(loan.due_date, isActive);
       return `
         <tr>
           <td><strong>${escapeHtml(loan.title)}</strong></td>
           <td>${escapeHtml(loan.author)}</td>
           <td>${loan.borrow_date}</td>
-          <td>${loan.due_date}</td>
+          <td>
+            ${loan.due_date}
+            ${remainingBadge}
+          </td>
           <td>
             <span class="badge ${isActive ? 'badge-warning' : 'badge-success'}">
               ${isActive ? 'Olingan (Faol)' : `Qaytarilgan (${loan.return_date})`}
@@ -333,9 +455,18 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
-searchInput.addEventListener('input', loadBooks);
-categoryFilter.addEventListener('change', loadBooks);
+searchInput.addEventListener('input', renderBooks);
+categoryFilter.addEventListener('change', renderBooks);
+if (favoritesToggleBtn) {
+  favoritesToggleBtn.addEventListener('click', () => {
+    onlyFavorites = !onlyFavorites;
+    updateFavoritesUi();
+    renderBooks();
+  });
+}
 
+updateFavoritesUi();
 applyReaderFontSize(currentFontSize);
+applyReaderTheme(isDarkMode);
 loadBooks();
 loadMyLoans();

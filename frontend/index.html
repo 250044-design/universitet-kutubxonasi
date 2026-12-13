@@ -6,6 +6,73 @@
   <title>Kutubxona Katalogi — Universitet Kutubxonasi</title>
   <link rel="stylesheet" href="css/style.css" />
   <style>
+    /* Filtrlash paneli va sevimlilar tugmasi */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filter-bar .form-control {
+      flex: 1 1 200px;
+    }
+    .btn-favorites-active {
+      background-color: #e11d48 !important;
+      color: #ffffff !important;
+      border-color: #e11d48 !important;
+    }
+
+    /* Kitob kartochkasidagi sevimli (yurakcha) tugmasi */
+    .book-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .fav-btn {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #64748b;
+      transition: all 0.2s ease;
+    }
+    .fav-btn:hover {
+      border-color: #e11d48;
+      color: #e11d48;
+    }
+    .fav-btn.active {
+      background: #fff1f2;
+      border-color: #e11d48;
+      color: #e11d48;
+      font-weight: 600;
+    }
+
+    /* Qolgan kunlar indikatori */
+    .days-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .days-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .days-soon {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .days-overdue {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
     /* Sayt ichida kitob o'qish oynasi (modal) uslublari */
     .reader-modal {
       display: none;
@@ -33,6 +100,12 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .reader-box.dark-mode {
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
     }
     .reader-header {
       display: flex;
@@ -41,6 +114,11 @@
       gap: 12px;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .reader-box.dark-mode .reader-header,
+    .reader-box.dark-mode .reader-footer {
+      border-color: #334155;
     }
     .reader-controls {
       display: flex;
@@ -55,6 +133,9 @@
       min-width: 44px;
       text-align: center;
     }
+    .reader-box.dark-mode .font-scale-label {
+      color: #cbd5e1;
+    }
     .reader-title {
       margin: 0;
       font-size: 1.25rem;
@@ -63,6 +144,9 @@
       font-size: 0.9rem;
       color: #64748b;
       margin-top: 4px;
+    }
+    .reader-box.dark-mode .reader-meta {
+      color: #94a3b8;
     }
     .reader-content {
       overflow-y: auto;
@@ -93,7 +177,7 @@
   <main class="container">
     <div id="pageAlert" class="alert"></div>
 
-    <!-- Qidiruv va filtrlash paneli -->
+    <!-- Qidiruv, bo'lim va sevimlilar filtri -->
     <div class="filter-bar">
       <input type="text" id="searchInput" class="form-control" placeholder="Kitob nomi, muallif yoki ISBN bo‘yicha qidirish..." />
       <select id="categoryFilter" class="form-control">
@@ -106,6 +190,9 @@
         <option value="Xorijiy tillar">Xorijiy tillar</option>
         <option value="Shaxsiy rivojlanish">Shaxsiy rivojlanish</option>
       </select>
+      <button type="button" id="favoritesToggleBtn" class="btn btn-light btn-sm">
+        ♡ Sevimlilar (<span id="favoritesCount">0</span>)
+      </button>
     </div>
 
     <h2 class="section-title">Kitoblar katalogi</h2>
@@ -138,7 +225,7 @@
 
   <!-- Sayt ichida kitobni o'qish oynasi -->
   <div id="readerModal" class="reader-modal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
-    <div class="reader-box">
+    <div id="readerBox" class="reader-box">
       <div class="reader-header">
         <div>
           <h3 id="readerTitle" class="reader-title">Kitob nomi</h3>
@@ -148,6 +235,7 @@
           <button type="button" id="fontDecreaseBtn" class="btn btn-light btn-sm" title="Shriftni kichraytirish">A-</button>
           <span id="fontSizeIndicator" class="font-scale-label">100%</span>
           <button type="button" id="fontIncreaseBtn" class="btn btn-light btn-sm" title="Shriftni kattalashtirish">A+</button>
+          <button type="button" id="themeToggleBtn" class="btn btn-light btn-sm" title="Tungi yoki kunduzgi rejim">🌙 Tungi</button>
           <button type="button" id="closeReaderTopBtn" class="btn btn-light btn-sm" title="Yopish">✕</button>
         </div>
       </div>
