@@ -4,7 +4,7 @@ const path = require('path');
 const db = require('./database');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
@@ -228,5 +228,5 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server ishga tushdi: http://localhost:${PORT}`);
+    console.log(`Server ishga tushdi: http://localhost:${PORT}`);
 });
