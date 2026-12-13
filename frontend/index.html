@@ -42,6 +42,19 @@
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 12px;
     }
+    .reader-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .font-scale-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #475569;
+      min-width: 44px;
+      text-align: center;
+    }
     .reader-title {
       margin: 0;
       font-size: 1.25rem;
@@ -54,7 +67,7 @@
     .reader-content {
       overflow-y: auto;
       line-height: 1.7;
-      font-size: 1rem;
+      font-size: 16px;
       white-space: pre-line;
       padding-right: 6px;
     }
@@ -131,7 +144,12 @@
           <h3 id="readerTitle" class="reader-title">Kitob nomi</h3>
           <div id="readerMeta" class="reader-meta">Muallif • Bo‘lim • Yil</div>
         </div>
-        <button type="button" id="closeReaderTopBtn" class="btn btn-light btn-sm">✕</button>
+        <div class="reader-controls">
+          <button type="button" id="fontDecreaseBtn" class="btn btn-light btn-sm" title="Shriftni kichraytirish">A-</button>
+          <span id="fontSizeIndicator" class="font-scale-label">100%</span>
+          <button type="button" id="fontIncreaseBtn" class="btn btn-light btn-sm" title="Shriftni kattalashtirish">A+</button>
+          <button type="button" id="closeReaderTopBtn" class="btn btn-light btn-sm" title="Yopish">✕</button>
+        </div>
       </div>
       <div id="readerContent" class="reader-content">
         Kitob matni yuklanmoqda...

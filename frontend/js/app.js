@@ -22,6 +22,45 @@ const readerMeta = document.getElementById('readerMeta');
 const readerContent = document.getElementById('readerContent');
 const closeReaderBtn = document.getElementById('closeReaderBtn');
 const closeReaderTopBtn = document.getElementById('closeReaderTopBtn');
+const fontDecreaseBtn = document.getElementById('fontDecreaseBtn');
+const fontIncreaseBtn = document.getElementById('fontIncreaseBtn');
+const fontSizeIndicator = document.getElementById('fontSizeIndicator');
+
+// Shrift o'lchami sozlamalari (px)
+const BASE_FONT_SIZE = 16;
+const MIN_FONT_SIZE = 14;
+const MAX_FONT_SIZE = 26;
+const FONT_STEP = 2;
+const FONT_STORAGE_KEY = 'libraryReaderFontSize';
+
+function getSavedFontSize() {
+  const saved = Number(localStorage.getItem(FONT_STORAGE_KEY));
+  if (!Number.isNaN(saved) && saved >= MIN_FONT_SIZE && saved <= MAX_FONT_SIZE) {
+    return saved;
+  }
+  return BASE_FONT_SIZE;
+}
+
+let currentFontSize = getSavedFontSize();
+
+function applyReaderFontSize(size) {
+  currentFontSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, size));
+  localStorage.setItem(FONT_STORAGE_KEY, String(currentFontSize));
+
+  if (readerContent) {
+    readerContent.style.fontSize = `${currentFontSize}px`;
+  }
+  if (fontSizeIndicator) {
+    const percent = Math.round((currentFontSize / BASE_FONT_SIZE) * 100);
+    fontSizeIndicator.textContent = `${percent}%`;
+  }
+  if (fontDecreaseBtn) {
+    fontDecreaseBtn.disabled = currentFontSize <= MIN_FONT_SIZE;
+  }
+  if (fontIncreaseBtn) {
+    fontIncreaseBtn.disabled = currentFontSize >= MAX_FONT_SIZE;
+  }
+}
 
 // Tanlangan kitoblar uchun qisqacha o'quv matnlari
 const BOOK_READER_CONTENT = {
@@ -111,6 +150,7 @@ function openBookReader(title, author, category = 'Kutubxona', year = '') {
   ].filter(Boolean).join(' • ');
 
   readerContent.textContent = getBookReaderText(matchedBook);
+  applyReaderFontSize(currentFontSize);
   readerModal.classList.add('active');
 }
 
@@ -120,6 +160,16 @@ function closeBookReader() {
   readerModal.classList.remove('active');
 }
 
+if (fontDecreaseBtn) {
+  fontDecreaseBtn.addEventListener('click', () => {
+    applyReaderFontSize(currentFontSize - FONT_STEP);
+  });
+}
+if (fontIncreaseBtn) {
+  fontIncreaseBtn.addEventListener('click', () => {
+    applyReaderFontSize(currentFontSize + FONT_STEP);
+  });
+}
 if (closeReaderBtn) {
   closeReaderBtn.addEventListener('click', closeBookReader);
 }
@@ -286,5 +336,6 @@ function escapeHtml(text) {
 searchInput.addEventListener('input', loadBooks);
 categoryFilter.addEventListener('change', loadBooks);
 
+applyReaderFontSize(currentFontSize);
 loadBooks();
 loadMyLoans();
